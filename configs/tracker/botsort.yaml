@@ -1,0 +1,13 @@
+# BoT-SORT Configuration for Sports Tracking
+# Adds camera motion compensation + optional Re-ID over ByteTrack
+tracker_type: botsort
+track_high_thresh: 0.35
+track_low_thresh: 0.1
+new_track_thresh: 0.5
+track_buffer: 60
+match_thresh: 0.75
+fuse_score: true
+gmc_method: sparseOptFlow
+proximity_thresh: 0.5
+appearance_thresh: 0.25
+with_reid: false

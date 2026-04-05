@@ -1,0 +1,8 @@
+# YOLOv8m Detector Configuration
+model: yolov8m.pt
+imgsz: 1280
+confidence: 0.25
+iou_nms: 0.45
+classes: [0]
+half: true
+device: auto

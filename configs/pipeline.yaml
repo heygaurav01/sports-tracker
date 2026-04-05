@@ -1,0 +1,89 @@
+# ============================================================
+# Sports Tracker — Master Pipeline Configuration
+# ============================================================
+
+# ── Video Input ──────────────────────────────────────────────
+input:
+  video_path: "data/raw/match.mp4"
+  start_frame: 0          # 0 = from beginning
+  end_frame: -1            # -1 = until end
+  frame_skip: 0            # 0 = process every frame
+
+# ── Object Detection ────────────────────────────────────────
+detector:
+  model: "yolov8m.pt"      # yolov8n/s/m/l/x
+  imgsz: 1280              # input resolution (640, 1280, 1920)
+  confidence: 0.25         # minimum detection confidence
+  iou_nms: 0.45            # NMS IoU threshold
+  classes: [0]             # COCO class IDs (0 = person)
+  half: true               # FP16 inference
+  device: "auto"           # "auto", "cpu", "mps", 0, 1, ...
+
+# ── Multi-Object Tracking ───────────────────────────────────
+tracker:
+  algorithm: "bytetrack"   # "bytetrack" or "botsort"
+  config_path: null        # custom YAML (null = use built-in)
+  # ByteTrack / BoT-SORT common params
+  track_high_thresh: 0.35
+  track_low_thresh: 0.1
+  new_track_thresh: 0.5
+  track_buffer: 60         # frames to keep lost tracks alive
+  match_thresh: 0.75
+  # BoT-SORT specific
+  gmc_method: "sparseOptFlow"   # camera motion compensation
+  proximity_thresh: 0.5
+  appearance_thresh: 0.25
+  with_reid: false
+
+# ── Re-Identification ──────────────────────────────────────
+reid:
+  enabled: false
+  embedder: "mobilenet"    # "mobilenet", "clip_RN50", "osnet"
+  max_cosine_distance: 0.3
+  nn_budget: 100
+
+# ── Team Classification ─────────────────────────────────────
+team_classification:
+  enabled: false
+  method: "kmeans_hsv"     # "kmeans_hsv" or "kmeans_rgb"
+  n_clusters: 3            # 2 teams + referee
+
+# ── Ball Detection ──────────────────────────────────────────
+ball_detection:
+  enabled: false
+  model: "yolov8m.pt"      # ball-specific model
+  sahi_enabled: true
+  slice_height: 640
+  slice_width: 640
+  overlap_ratio: 0.2
+  confidence: 0.3
+
+# ── Pose Estimation ─────────────────────────────────────────
+pose_estimation:
+  enabled: false
+  model: "yolov8m-pose.pt"  # yolov8n/s/m/l/x-pose.pt
+  confidence: 0.25
+
+# ── Visualization ───────────────────────────────────────────
+visualization:
+  draw_boxes: true
+  draw_labels: true
+  draw_traces: true
+  trace_length_sec: 3.0    # trail length in seconds
+  box_thickness: 2
+  text_scale: 0.5
+  show_confidence: false
+  show_team_color: false
+
+# ── Output ──────────────────────────────────────────────────
+output:
+  save_video: true
+  save_tracks: true         # MOTChallenge format .txt
+  output_dir: "outputs"
+  video_codec: "mp4v"
+
+# ── Evaluation ──────────────────────────────────────────────
+evaluation:
+  enabled: false
+  gt_path: null             # ground truth file (MOTChallenge format)
+  metrics: ["mota", "motp", "idf1", "num_switches"]
